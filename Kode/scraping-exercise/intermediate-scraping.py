@@ -4,6 +4,7 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 from transform import transform_data, transform_to_DataFrame
+from store_to_db import store_to_postgre
 
 HEADERS = {
     "User-Agent":(
@@ -75,9 +76,16 @@ def main():
     all_books_data = scrape_book(BASE_URL)
 
     if all_books_data:
-        DataFrame = transform_to_DataFrame(all_books_data)
-        DataFrame = transform_data(DataFrame, 20000)
-        print(DataFrame)
+        try:
+            DataFrame = transform_to_DataFrame(all_books_data)
+            DataFrame = transform_data(DataFrame, 20000)
+
+            db_url = 'mysql+pymysql://root:dean@localhost:3306/booksdb'
+            store_to_postgre(DataFrame, db_url)
+
+        except Exception as e:
+            print(f'Terjadi kesalahan dalam proses : {e}')
+
     else:
         print('Tidak ada data yang ditemukan.')
 
